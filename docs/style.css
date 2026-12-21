@@ -3,7 +3,7 @@
 :where(html) { --bg: #ffffff; --text: rgba(0, 0, 0, 0.8); --brand: #b8420a; --brand-ink: #ffffff; --brand-soft: #b8420a; --pill-bg: color-mix(in srgb, var(--brand-soft) 20%, var(--bg)); --text-muted: color-mix(in srgb, var(--brand) 40%, #595959); --box-bg: var(--bg); --box-radius: 10px; color-scheme: light dark; }
 :where(body) { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.6rem -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif; }
 :where(a) { color: inherit; }
-::placeholder { color: var(--text-muted); opacity: 0.75; }
+::placeholder { color: var(--text-muted); opacity: 0.75; font-style: italic; }  /* example text, in italics */
 @media (prefers-color-scheme: dark) {
 	:where(html) { --bg: #1d1a18; --text: rgba(255, 255, 255, 0.88); --brand: #ff9a5c; --brand-ink: #1d1a18; --text-muted: color-mix(in srgb, var(--brand) 40%, #a6a6a6); --box-bg: color-mix(in srgb, var(--brand) 18%, var(--bg)); --brand-soft: #ff9a5c; }
 }
@@ -54,7 +54,8 @@ html body { padding-bottom: 0; }  /* the site leaves room for its footer, which 
 .cc .map { text-decoration: none; }
 .cc button.main { background: var(--brand); color: var(--brand-ink); }
 .cc button.copy { flex: none; min-width: 5.6rem; padding: 0 0.8rem; font-weight: 400; }
-.cc :is(button, .map, input, select, summary):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.cc :is(button, .map, summary):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.cc :is(input, select):focus { outline: none; }  /* no ring around boxes you type in: the cursor shows where you are */
 .row { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.9rem 0; }
 .status { min-height: 1.6rem; margin: 0 0 1rem; }
 
