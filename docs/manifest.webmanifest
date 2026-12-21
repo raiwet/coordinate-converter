@@ -1,0 +1,29 @@
+{
+	"id": "/coordinate-converter/",
+	"name": "Coordinate Converter",
+	"short_name": "Coordinates",
+	"description": "Convert between LSD, latitude/longitude and UTM.",
+	"start_url": "/coordinate-converter/",
+	"scope": "/coordinate-converter/",
+	"display": "standalone",
+	"background_color": "#ffffff",
+	"theme_color": "#b8420a",
+	"icons": [
+		{
+			"src": "icon.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		},
+		{
+			"src": "icon-maskable.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}
