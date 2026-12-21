@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+	Coordinate Converter: raiwet.ca/coordinate-converter/
+	Converts between legal land descriptions (LSD-section-township-range-
+	meridian), latitude/longitude and UTM, with Google and Apple Maps links.
+
+	How the land grid is worked out, best first:
+	  1. Alberta: the province's survey grid service (exact LSD outlines).
+	  2. Saskatchewan and Manitoba: the federal township outlines, divided up
+	     by the survey's own rules.
+	  3. No signal or no answer: calculated from the survey's rules alone.
+	The page always says which one it used.
+
+	A link can fill in the box:  /projects/work/coordinate-converter/?q=04-12-017-20W2
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://geospatial.alberta.ca https://geo.sac-isc.gc.ca; form-action 'none'; base-uri 'none'">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Coordinate Converter</title>
+		<meta name="description" content="Convert between LSD, latitude/longitude and UTM.">
+
+		<link rel="icon" type="image/png" sizes="192x192" href="icon.png">  <!-- home screens need a PNG -->
+		<link rel="icon" type="image/svg+xml" href="icon.svg">
+		<link rel="apple-touch-icon" href="icon.png">
+		<link rel="stylesheet" href="/assets/tools/2026-12/scroll.css">
+		<link rel="stylesheet" href="/assets/tools/2026-12/popup.css">
+		<script defer src="/assets/tools/2026-12/popup.js"></script>  <!-- the Guide pop-up -->
+		<script src="/assets/tools/2026-12/look.js"></script>  <!-- the site's look, when opened from raiwet.ca -->
+
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<nav class="nav" id="site-nav" data-logo></nav>
+
+		<main class="cc">
+			<img class="logo" src="icon.svg" alt="">
+			<h1>Coordinate Converter</h1>
+
+			<form id="form">
+				<label for="q">LSD, lat/long or UTM</label>
+				<input id="q" type="text" placeholder="04-12-017-20W2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+				<div class="row">
+					<button class="main">Convert</button>
+					<button type="button" id="here">My location</button>
+				</div>
+			</form>
+			<p class="status" id="status" role="status"></p>
+
+			<div id="out" hidden>
+				<div class="results">
+					<div class="result"><div><small id="lsd-label">LSD</small><output id="lsd"></output></div><button type="button" class="copy" data-for="lsd" aria-label="Copy LSD">Copy</button></div>
+					<div class="result"><div><small>Latitude, longitude</small><output id="dd"></output></div><button type="button" class="copy" data-for="dd" aria-label="Copy latitude and longitude">Copy</button></div>
+					<div class="result"><div><small>Degrees, minutes, seconds</small><output id="dms"></output></div><button type="button" class="copy" data-for="dms" aria-label="Copy degrees, minutes, seconds">Copy</button></div>
+					<div class="result"><div><small>UTM</small><output id="utm"></output></div><button type="button" class="copy" data-for="utm" aria-label="Copy UTM">Copy</button></div>
+				</div>
+				<div class="zone"><label for="zone">UTM zone</label><select id="zone"><option value="">Automatic</option></select></div>
+				<div class="row">
+					<a class="map" id="google" target="_blank" rel="noopener">Google Maps</a>
+					<a class="map" id="apple" target="_blank" rel="noopener">Apple Maps</a>
+				</div>
+				<p class="note" id="source"></p>
+				<p class="note" id="nearby"></p>
+			</div>
+
+			<div class="foot">
+				<button type="button" id="open-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Guide</span></button>
+			</div>
+			<dialog id="guide" class="two-col" aria-labelledby="guide-title">
+				<div class="dialog-head"><h2 id="guide-title">Guide</h2><button type="button" data-close>Done</button></div>
+				<div class="dialog-body">
+					<section class="part">
+						<h3>What you can type</h3>
+						<dl>
+							<dt>LSD</dt><dd><code>04-12-017-20W2</code>, as LSD, section, township, range and meridian. Zeros are optional.</dd>
+							<dt>Quarter or section</dt><dd><code>SW-12-17-20W2</code> or <code>12-17-20W2</code></dd>
+							<dt>Well identifier (UWI)</dt><dd><code>101/04-12-017-20W2/00</code></dd>
+							<dt>Latitude, longitude</dt><dd><code>50.4452, -104.6189</code> or <code>50°26'42.7"N 104°37'8"W</code></dd>
+							<dt>UTM</dt><dd><code>13U 527060 5588240</code>, as zone, easting and northing</dd>
+						</dl>
+					</section>
+					<section class="part">
+						<h3>How accurate it is</h3>
+						<p>A land description gives you the centre of that LSD, quarter or section. An LSD is about 400 m across. Latitude, longitude and UTM convert to within a metre (NAD83 and WGS84 are treated as the same).</p>
+						<dl>
+							<dt>Alberta</dt><dd>Uses the province's own survey grid.</dd>
+							<dt>Saskatchewan and Manitoba</dt><dd>Estimated by dividing up federal township outlines.</dd>
+							<dt>No signal</dt><dd>Calculated from the survey's rules. In Saskatchewan most points are within about 200 m, but a few are much further off. Manitoba is rougher, and east of the Principal Meridian isn't covered.</dd>
+						</dl>
+						<p>Check the map before relying on it. Don't use it for staking, licensing or anything that needs a legal survey.</p>
+					</section>
+					<section class="part">
+						<h3>Privacy</h3>
+						<p>To look up the land grid, the land description or coordinates are sent to the Alberta or federal government's map service. This page doesn't save anything.</p>
+					</section>
+					<section class="part">
+						<h3>Link to a location</h3>
+						<p>Add <code>?q=</code> and a location to this page's address, like <code>?q=04-12-017-20W2</code></p>
+					</section>
+					<section class="part">
+						<h3>Sources</h3>
+						<p>Contains information licensed under the <a href="https://open.alberta.ca/licence" target="_blank" rel="noopener">Open Government Licence – Alberta</a> (Alberta Township System v4.1). Township outlines: Dominion Land Survey Grid, Government of Canada.</p>
+					</section>
+				</div>
+			</dialog>
+		</main>
+
+		<script src="math.js"></script>
+
+		<script src="app.js"></script>
+	</body>
+</html>

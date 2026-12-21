@@ -1,0 +1,89 @@
+/* The tool's own look. look.js swaps in the site's when you come from raiwet.ca.
+   (:where() lets the site's styles win without any extra effort.) */
+:where(html) { --bg: #ffffff; --text: rgba(0, 0, 0, 0.8); --brand: #b8420a; --brand-ink: #ffffff; --brand-soft: #b8420a; --pill-bg: color-mix(in srgb, var(--brand-soft) 20%, var(--bg)); --text-muted: color-mix(in srgb, var(--brand) 40%, #595959); --box-bg: var(--bg); --box-radius: 10px; color-scheme: light dark; }
+:where(body) { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.6rem -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif; }
+:where(a) { color: inherit; }
+::placeholder { color: var(--text-muted); opacity: 0.75; }
+@media (prefers-color-scheme: dark) {
+	:where(html) { --bg: #1d1a18; --text: rgba(255, 255, 255, 0.88); --brand: #ff9a5c; --brand-ink: #1d1a18; --text-muted: color-mix(in srgb, var(--brand) 40%, #a6a6a6); --box-bg: color-mix(in srgb, var(--brand) 18%, var(--bg)); --brand-soft: #ff9a5c; }
+}
+
+[hidden] { display: none !important; }
+.cc { max-width: 40rem; margin: 0 auto; padding: 0 25px 3rem; }
+/* The tool's own look has its logo where the site has its nav. The space for
+   it adds up to the nav's (70px and a 3rem gap), so everything below sits in
+   exactly the same place in both looks. */
+.nav:empty + .cc { padding-top: calc(70px + 3rem - 64px - 1rem); }
+html body { padding-bottom: 0; }  /* the site leaves room for its footer, which tools don't have */
+.cc h1 { margin: 0 0 1.5rem; font-size: clamp(1.4rem, 7.6vw, 2.6rem); line-height: 1.1; }  /* one line, even on phones */
+.cc .logo { display: none; width: 64px; height: 64px; margin: 0 0 1rem; }
+.nav:empty + .cc .logo { display: block; }
+.cc p, .cc dd, .cc dt, .cc li { font-size: 1rem; line-height: 1.6; }
+.cc label { display: block; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 600; }
+.cc input, .cc select {
+	box-sizing: border-box;
+	height: 48px;
+	padding: 0 1.1rem;
+	border: 2px solid var(--brand);
+	border-radius: var(--box-radius);
+	background: var(--box-bg);
+	color: var(--text);
+	font: inherit;
+	font-size: 1rem;
+}
+.cc input { width: 100%; }
+.cc select { height: 40px; padding: 0 0.7rem; border-radius: var(--box-radius); }
+.cc button, .cc .map {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: 0 1.2rem;
+	border: 2px solid var(--brand);
+	border-radius: 22px;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+.cc .map { text-decoration: none; }
+.cc button.main { background: var(--brand); color: var(--brand-ink); }
+.cc button.copy { flex: none; min-width: 5.6rem; padding: 0 0.8rem; font-weight: 400; }
+.cc :is(button, .map, input, select, summary):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.9rem 0; }
+.status { min-height: 1.6rem; margin: 0 0 1rem; }
+
+.results { margin: 0 0 1.2rem; padding: 0.3rem 1.2rem; border-radius: 20px; background: var(--pill-bg); }
+.result { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 0; }
+.result + .result { border-top: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); }
+.result > div { flex: 1; min-width: 0; }
+.result small { display: block; color: var(--text-muted); font-size: 0.9rem; }
+.result output { display: block; font: 600 1.1rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.zone { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.2rem; }
+.zone label { margin: 0; }
+.note { margin: 0 0 1rem; }
+
+#guide p { margin: 0.3rem 0 0.8rem; }
+#guide dl { margin: 0 0 1rem; }
+#guide dt { font-weight: 600; }
+#guide dd { margin: 0 0 0.6rem; }
+#guide code { font-size: 0.95em; overflow-wrap: anywhere; }
+#guide a { text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: 0.2em; }
+/* Other buttons and unpicked choices: a light tint, no border; greyed out: a faint dashed outline */
+:where(html) { --btn-bg: var(--pill-bg); }
+@media (prefers-color-scheme: dark) { :where(html) { --btn-bg: color-mix(in srgb, var(--brand) 26%, var(--bg)); } }
+.cc button:not(.main), .cc .map { background: var(--btn-bg); border-color: transparent; }
+.cc button:disabled { background: none; border: 2px dashed color-mix(in srgb, var(--brand) 30%, var(--bg)); }
+@media (hover: hover) { .cc button:not(.main):not(:disabled):hover, .cc .map:hover { background: color-mix(in srgb, var(--brand) 12%, var(--btn-bg)); } }
+/* On a computer: what you typed on the left, the answers beside it */
+@media (min-width: 960px) {
+	.cc { max-width: calc(900px + 50px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 2.5rem; align-items: start;
+		grid-template-areas: "logo logo" "title title" "form out" "status out" "guide guide"; grid-template-rows: auto auto auto 1fr auto; }
+	.cc > .logo { grid-area: logo; } .cc > h1 { grid-area: title; } .cc > form { grid-area: form; } .cc > .status { grid-area: status; }
+	.cc > #out { grid-area: out; margin-top: 0; } .cc > .foot { grid-area: guide; }
+}
