@@ -14,6 +14,19 @@ Live at **[raiwet.ca/coordinate-converter](https://raiwet.ca/coordinate-converte
 | `docs/app.js` | Looking up the official grids, and the page itself |
 | `docs/icon.svg`, `docs/icon.png` | Its icon (the PNG is for home screens) |
 
+## Tests
+
+The tests check that it opens without errors, can be installed, works offline, opens its Guide, and does its job. They run on GitHub after every push.
+
+To run them on your own computer (needs Node):
+
+```
+git clone https://github.com/raiwet/raiwet.github.io .site
+npm ci
+npx playwright install chromium
+npx playwright test
+```
+
 ## Shared files
 
 It also loads files shared by all the tools from the main site (raiwet.github.io), by
