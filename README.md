@@ -17,13 +17,13 @@ Live at **[raiwet.ca/coordinate-converter](https://raiwet.ca/coordinate-converte
 ## Shared files
 
 It also loads files shared by all the tools from the main site (raiwet.github.io), by
-dated release. This one uses **2026-12**:
+dated release. This one uses **2026-12b**:
 
-- `/assets/css/projects/2026-12/tool.css` and `scroll.css`: the base look and scroll bars
-- `/assets/js/projects/2026-12/look.js`: the site's look when opened from raiwet.ca
-- `/assets/css/projects/2026-12/popup.css` and `/assets/js/projects/2026-12/popup.js`: the Guide pop-up
+- `/assets/css/projects/2026-12b/tool.css` and `scroll.css`: the base look and scroll bars
+- `/assets/js/projects/2026-12b/look.js`: the site's look when opened from raiwet.ca
+- `/assets/css/projects/2026-12b/popup.css` and `/assets/js/projects/2026-12b/popup.js`: the Guide pop-up
 
-To move it to a newer release, change `2026-12` in `docs/index.html` and check the
+To move it to a newer release, change `2026-12b` in `docs/index.html` and check the
 tool still looks and works right. Details are in the main site's
 `docs/assets/js/projects/README.md`.
 
