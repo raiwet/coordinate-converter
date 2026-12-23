@@ -2,7 +2,7 @@
 // The math. Nothing in this part touches the page.
 // ═════════════════════════════════════════════
 const Geo = (function () {
-	const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+	const toRadians = d => d * Math.PI / 180, toDegrees = r => r * 180 / Math.PI;
 	const A = 6378137, F = 1 / 298.257222101, E2 = F * (2 - F);
 
 	// ── UTM (Krüger series, good to well under a millimetre in a zone) ──
@@ -22,7 +22,7 @@ const Geo = (function () {
 
 	function toUTM(lat, lon, zone) {
 		zone = zone || zoneFor(lat, lon);
-		const f = rad(lat), l = rad(((lon - midLon(zone) + 540) % 360) - 180);
+		const f = toRadians(lat), l = toRadians(((lon - midLon(zone) + 540) % 360) - 180);
 		const t = Math.sinh(Math.atanh(Math.sin(f)) - e * Math.atanh(e * Math.sin(f)));
 		const xi = Math.atan2(t, Math.cos(l)), eta = Math.asinh(Math.sin(l) / Math.hypot(t, Math.cos(l)));
 		let x = eta, y = xi;
@@ -50,7 +50,7 @@ const Geo = (function () {
 			const ti = t * Math.hypot(1, s) - s * Math.hypot(1, t);
 			t += (t0 - ti) / Math.hypot(1, ti) * (1 + (1 - E2) * t * t) / ((1 - E2) * Math.hypot(1, t));
 		}
-		return { lat: deg(Math.atan(t)), lon: midLon(zone) + deg(Math.atan2(Math.sinh(x), Math.cos(y))) };
+		return { lat: toDegrees(Math.atan(t)), lon: midLon(zone) + toDegrees(Math.atan2(Math.sinh(x), Math.cos(y))) };
 	}
 
 	// ── The land survey grid, calculated ─────────
@@ -78,12 +78,12 @@ const Geo = (function () {
 		return false;
 	}
 
-	const Mr = f => A * (1 - E2) / (1 - E2 * Math.sin(f) ** 2) ** 1.5;  // metres per radian, north
-	const Pr = f => A / Math.sqrt(1 - E2 * Math.sin(f) ** 2) * Math.cos(f);  // metres per radian, east
-	const F0 = rad(49);
+	const meridianRadius = f => A * (1 - E2) / (1 - E2 * Math.sin(f) ** 2) ** 1.5;  // metres per radian, north
+	const normalRadius = f => A / Math.sqrt(1 - E2 * Math.sin(f) ** 2) * Math.cos(f);  // metres per radian, east
+	const F0 = toRadians(49);
 	function northOf49(metres) {
 		let f = F0 + metres / 6370000;
-		for (let i = 0; i < 5; i++) f = F0 + metres / ((Mr(F0) + 4 * Mr((F0 + f) / 2) + Mr(f)) / 6);
+		for (let i = 0; i < 5; i++) f = F0 + metres / ((meridianRadius(F0) + 4 * meridianRadius((F0 + f) / 2) + meridianRadius(f)) / 6);
 		return f;
 	}
 
@@ -110,32 +110,32 @@ const Geo = (function () {
 		return { lsds, u: mean('col'), v: mean('row') };
 	}
 
-	function sectionCentre(m, r, t, s) {
-		const first = isFirst(m, r, t), { row, col } = sectionCell(s);
+	function sectionCentre(meridian, r, t, s) {
+		const first = isFirst(meridian, r, t), { row, col } = sectionCell(s);
 		const high = first ? 489 : 483, wide = first ? 489 : 486, step = first ? 81.5 : 81;
 		const north = (t - 1) * high + (first ? row * 81.5 : row * 80 + Math.floor((row + 1) / 2)) + 40;
 		const west = (r - 1) * wide + (5 - col) * step + 40;
 		// Widths are measured on the nearest base line, one every four townships
 		const base = northOf49(Math.floor((t + 1) / 4) * 4 * high * CHAIN);
-		const f = northOf49(north * CHAIN), [dx, dy] = SHIFT[m];
-		return { lat: deg(f - dy / Mr(f)), lon: MERIDIANS[m] - deg(west * CHAIN / Pr(base)) - deg(dx / Pr(f)) };
+		const f = northOf49(north * CHAIN), [dx, dy] = SHIFT[meridian];
+		return { lat: toDegrees(f - dy / meridianRadius(f)), lon: MERIDIANS[meridian] - toDegrees(west * CHAIN / normalRadius(base)) - toDegrees(dx / normalRadius(f)) };
 	}
 
 	function calculate(d) {
-		const c = sectionCentre(d.meridian, d.range, d.township, d.section), p = partOf(d), f = rad(c.lat);
+		const c = sectionCentre(d.meridian, d.range, d.township, d.section), p = partOf(d), f = toRadians(c.lat);
 		return {
-			lat: c.lat + deg((p.v - 0.5) * 80 * CHAIN / Mr(f)),
-			lon: c.lon + deg((p.u - 0.5) * 80 * CHAIN / Pr(f)),
+			lat: c.lat + toDegrees((p.v - 0.5) * 80 * CHAIN / meridianRadius(f)),
+			lon: c.lon + toDegrees((p.u - 0.5) * 80 * CHAIN / normalRadius(f)),
 		};
 	}
 
 	// The calculated LSD that holds a point, or null outside the grid
 	function calculateLSD(lat, lon) {
 		if (lat < 48.99 || lat > 60.01 || lon > -97.45 || lon < -122) return null;
-		const f = rad(lat), north = (lat - 49) * 111250 / CHAIN;
+		const f = toRadians(lat), north = (lat - 49) * 111250 / CHAIN;
 		let m = 1;
-		while (m < 6 && lon < MERIDIANS[m + 1] - deg(SHIFT[m + 1][0] / Pr(f))) m++;
-		const west = rad(MERIDIANS[m] - lon) * Pr(f) / CHAIN;
+		while (m < 6 && lon < MERIDIANS[m + 1] - toDegrees(SHIFT[m + 1][0] / normalRadius(f))) m++;
+		const west = toRadians(MERIDIANS[m] - lon) * normalRadius(f) / CHAIN;
 		let best = null;
 		for (const high of [483, 489]) {
 			const t0 = Math.floor(north / high) + 1, r0 = Math.floor(west / 486) + 1;
@@ -144,7 +144,7 @@ const Geo = (function () {
 					if (isFirst(m, r, t) !== (high === 489)) continue;
 					for (let s = 1; s <= 36; s++) {
 						const c = sectionCentre(m, r, t, s);
-						const x = rad(lon - c.lon) * Pr(f), y = rad(lat - c.lat) * Mr(f), far = Math.max(Math.abs(x), Math.abs(y));
+						const x = toRadians(lon - c.lon) * normalRadius(f), y = toRadians(lat - c.lat) * meridianRadius(f), far = Math.max(Math.abs(x), Math.abs(y));
 						if (!best || far < best.far) best = { far, x, y, s, t, r };
 					}
 				}
@@ -157,10 +157,10 @@ const Geo = (function () {
 
 	// Other LSDs within so many metres of a point
 	function neighbours(lat, lon, metres) {
-		const here = format(calculateLSD(lat, lon)), found = new Set(), f = rad(lat);
+		const here = format(calculateLSD(lat, lon)), found = new Set(), f = toRadians(lat);
 		for (let i = 0; i < 16; i++) {
 			const a = i * Math.PI / 8;
-			const d = calculateLSD(lat + deg(metres * Math.sin(a) / Mr(f)), lon + deg(metres * Math.cos(a) / Pr(f)));
+			const d = calculateLSD(lat + toDegrees(metres * Math.sin(a) / meridianRadius(f)), lon + toDegrees(metres * Math.cos(a) / normalRadius(f)));
 			if (d && format(d) !== here) found.add(format(d));
 		}
 		return [...found];
@@ -170,7 +170,7 @@ const Geo = (function () {
 
 	// The four corners of an outline: the points furthest to each diagonal
 	function cornersOf(ring) {
-		const k = Math.cos(rad(ring[0][1]));
+		const k = Math.cos(toRadians(ring[0][1]));
 		const pick = (sx, sy) => ring.reduce((a, b) => b[0] * k * sx + b[1] * sy > a[0] * k * sx + a[1] * sy ? b : a);
 		return { sw: pick(-1, -1), se: pick(1, -1), nw: pick(-1, 1), ne: pick(1, 1) };
 	}
@@ -178,7 +178,7 @@ const Geo = (function () {
 
 	// Chains from the township's southwest corner to a section's, and the township's size
 	function layout(c, row, col) {
-		const high = rad((c.nw[1] + c.ne[1] - c.sw[1] - c.se[1]) / 2) * Mr(rad(c.sw[1])) / CHAIN;
+		const high = toRadians((c.nw[1] + c.ne[1] - c.sw[1] - c.se[1]) / 2) * meridianRadius(toRadians(c.sw[1])) / CHAIN;
 		const first = high > 486;
 		return first
 			? { x: col * 81.5 + 1.5, y: row * 81.5, wide: 489, high: 489 }
@@ -192,16 +192,16 @@ const Geo = (function () {
 	}
 
 	function fromTownship(ring, lat, lon) {
-		const c = cornersOf(ring);
+		const corners = cornersOf(ring);
 		let u = 0.5, v = 0.5;
 		for (let i = 0; i < 20; i++) {
-			const [x, y] = blend(c, u, v);
-			u += (lon - x) / (c.se[0] - c.sw[0]);
-			v += (lat - y) / (c.nw[1] - c.sw[1]);
+			const [x, y] = blend(corners, u, v);
+			u += (lon - x) / (corners.se[0] - corners.sw[0]);
+			v += (lat - y) / (corners.nw[1] - corners.sw[1]);
 		}
 		let best = null;
 		for (let row = 0; row < 6; row++) for (let col = 0; col < 6; col++) {
-			const o = layout(c, row, col), x = u * o.wide - o.x - 40, y = v * o.high - o.y - 40, far = Math.max(Math.abs(x), Math.abs(y));
+			const o = layout(corners, row, col), x = u * o.wide - o.x - 40, y = v * o.high - o.y - 40, far = Math.max(Math.abs(x), Math.abs(y));
 			if (!best || far < best.far) best = { far, x, y, row, col };
 		}
 		const cell = a => Math.min(3, Math.max(0, Math.floor(a / 20 + 2)));
@@ -217,23 +217,23 @@ const Geo = (function () {
 	}
 
 	function parseLand(s) {
-		let m = s.match(/^1[A-Z0-9]{2}(\d\d)(\d\d)(\d{3})(\d\d)W(\d)[A-Z0-9]{2}$/);  // UWI with no dashes
-		if (!m) {
+		let uniqueLocation = s.match(/^1[A-Z0-9]{2}(\d\d)(\d\d)(\d{3})(\d\d)W(\d)[A-Z0-9]{2}$/);  // UWI with no dashes
+		if (!uniqueLocation) {
 			const body = s.replace(/^1[A-Z0-9]{2}\s*[\/ ]\s*/, '').replace(/\s*\/\s*[A-Z0-9]{1,2}$/, '').replace(/\b(LSD|LS|SEC|TWP|TP|RGE|RG)\b\.?/g, ' ').trim();
-			m = body.match(/^(?:(\d{1,2}|[NS][EW])[-\s]+)?(\d{1,2})[-\s]+(\d{1,3})[-\s]+(\d{1,2})[-\s]*([WE])\s*-?\s*(\d)\s*M?$/);
-			if (!m) return null;
-			if (m[5] === 'E') throw new Error("Land east of the Principal Meridian isn't covered.");
-			m.splice(5, 1);
+			uniqueLocation = body.match(/^(?:(\d{1,2}|[NS][EW])[-\s]+)?(\d{1,2})[-\s]+(\d{1,3})[-\s]+(\d{1,2})[-\s]*([WE])\s*-?\s*(\d)\s*M?$/);
+			if (!uniqueLocation) return null;
+			if (uniqueLocation[5] === 'E') throw new Error("Land east of the Principal Meridian isn't covered.");
+			uniqueLocation.splice(5, 1);
 		}
-		const d = { section: +m[2], township: +m[3], range: +m[4], meridian: +m[5] };
-		if (/^\d/.test(m[1] || '')) d.lsd = +m[1]; else if (m[1]) d.quarter = m[1];
+		const description = { section: +uniqueLocation[2], township: +uniqueLocation[3], range: +uniqueLocation[4], meridian: +uniqueLocation[5] };
+		if (/^\d/.test(uniqueLocation[1] || '')) description.lsd = +uniqueLocation[1]; else if (uniqueLocation[1]) description.quarter = uniqueLocation[1];
 		const check = (v, max, name) => { if (v < 1 || v > max) throw new Error(`${name} has to be from 1 to ${max}.`); };
-		if ('lsd' in d) check(d.lsd, 16, 'LSD');
-		check(d.section, 36, 'Section');
-		check(d.township, 126, 'Township');
-		check(d.range, 34, 'Range');
-		check(d.meridian, 6, 'Meridian');
-		return { land: d };
+		if ('lsd' in description) check(description.lsd, 16, 'LSD');
+		check(description.section, 36, 'Section');
+		check(description.township, 126, 'Township');
+		check(description.range, 34, 'Range');
+		check(description.meridian, 6, 'Meridian');
+		return { land: description };
 	}
 
 	function parseUTM(s) {
@@ -252,28 +252,28 @@ const Geo = (function () {
 	}
 
 	function parseLatLon(s) {
-		const bad = new Error("I can't read that. The Guide shows what works.");
+		const unreadable = new Error("I can't read that. The Guide shows what works.");
 		const letters = s.match(/[NSEW]/g) || [];
-		const t = s.replace(/\b(LAT(ITUDE)?|LON(G(ITUDE)?)?)\b:?/g, ' ');
-		if (/[^\d\s.,;:+\-°º'"NSEW]/.test(t)) throw bad;
-		const marks = t.match(/[NSEW]/g) || [];
+		const cleaned = s.replace(/\b(LAT(ITUDE)?|LON(G(ITUDE)?)?)\b:?/g, ' ');
+		if (/[^\d\s.,;:+\-°º'"NSEW]/.test(cleaned)) throw unreadable;
+		const marks = cleaned.match(/[NSEW]/g) || [];
 		let parts;
 		if (marks.length === 2) {
-			const front = /^\s*[NSEW]/.test(t);
-			parts = front ? t.trim().split(/(?=[NSEW])/) : t.trim().split(/(?<=[NSEW])/).filter(p => /\d/.test(p));
+			const front = /^\s*[NSEW]/.test(cleaned);
+			parts = front ? cleaned.trim().split(/(?=[NSEW])/) : cleaned.trim().split(/(?<=[NSEW])/).filter(p => /\d/.test(p));
 		} else if (marks.length === 0) {
-			parts = t.split(/[,;]/).filter(p => /\d/.test(p));
+			parts = cleaned.split(/[,;]/).filter(p => /\d/.test(p));
 			if (parts.length !== 2) {
-				const nums = t.trim().split(/\s+/);
-				if (nums.length % 2 || nums.length > 6) throw bad;
+				const nums = cleaned.trim().split(/\s+/);
+				if (nums.length % 2 || nums.length > 6) throw unreadable;
 				parts = [nums.slice(0, nums.length / 2).join(' '), nums.slice(nums.length / 2).join(' ')];
 			}
-		} else throw bad;
-		if (parts.length !== 2) throw bad;
+		} else throw unreadable;
+		if (parts.length !== 2) throw unreadable;
 		let guessed = false;
 		const read = p => {
 			const nums = (p.match(/\d+(?:\.\d+)?/g) || []).map(Number), mark = (p.match(/[NSEW]/) || [''])[0];
-			if (!nums.length || nums.length > 3 || nums.slice(1).some(x => x >= 60)) throw bad;
+			if (!nums.length || nums.length > 3 || nums.slice(1).some(x => x >= 60)) throw unreadable;
 			const v = nums[0] + (nums[1] || 0) / 60 + (nums[2] || 0) / 3600;
 			return { v: /^\s*[NSEW]?\s*-/.test(p) || mark === 'S' || mark === 'W' ? -v : v, mark };
 		};

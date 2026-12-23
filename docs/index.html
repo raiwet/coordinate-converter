@@ -57,26 +57,26 @@
 			<h1>Coordinate Converter</h1>
 
 			<form id="form">
-				<label for="q">LSD, lat/long or UTM</label>
-				<input id="q" type="text" placeholder="04-12-017-20W2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+				<label for="location">LSD, lat/long or UTM</label>
+				<input id="location" type="text" placeholder="04-12-017-20W2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
 				<div class="row">
 					<button class="main">Convert</button>
-					<button type="button" id="here">My location</button>
+					<button type="button" id="use-my-location">My location</button>
 				</div>
 			</form>
 			<p class="status" id="status" role="status"></p>
 
-			<div id="out" hidden>
+			<div id="results" hidden>
 				<div class="results">
-					<div class="result"><div><small id="lsd-label">LSD</small><output id="lsd"></output></div><button type="button" class="copy" data-for="lsd" aria-label="Copy LSD">Copy</button></div>
-					<div class="result"><div><small>Latitude, longitude</small><output id="dd"></output></div><button type="button" class="copy" data-for="dd" aria-label="Copy latitude and longitude">Copy</button></div>
-					<div class="result"><div><small>Degrees, minutes, seconds</small><output id="dms"></output></div><button type="button" class="copy" data-for="dms" aria-label="Copy degrees, minutes, seconds">Copy</button></div>
-					<div class="result"><div><small>UTM</small><output id="utm"></output></div><button type="button" class="copy" data-for="utm" aria-label="Copy UTM">Copy</button></div>
+					<div class="result"><div><small id="lsd-label">LSD</small><output id="result-lsd"></output></div><button type="button" class="copy" data-for="result-lsd" aria-label="Copy LSD">Copy</button></div>
+					<div class="result"><div><small>Latitude, longitude</small><output id="result-decimal"></output></div><button type="button" class="copy" data-for="result-decimal" aria-label="Copy latitude and longitude">Copy</button></div>
+					<div class="result"><div><small>Degrees, minutes, seconds</small><output id="result-dms"></output></div><button type="button" class="copy" data-for="result-dms" aria-label="Copy degrees, minutes, seconds">Copy</button></div>
+					<div class="result"><div><small>UTM</small><output id="result-utm"></output></div><button type="button" class="copy" data-for="result-utm" aria-label="Copy UTM">Copy</button></div>
 				</div>
-				<div class="utm-zone"><label for="zone">UTM zone</label><select id="zone"><option value="">Automatic</option></select></div>
+				<div class="utm-zone"><label for="utm-zone">UTM zone</label><select id="utm-zone"><option value="">Automatic</option></select></div>
 				<div class="row">
-					<a class="map-link" id="google" target="_blank" rel="noopener">Google Maps</a>
-					<a class="map-link" id="apple" target="_blank" rel="noopener">Apple Maps</a>
+					<a class="map-link" id="google-maps" target="_blank" rel="noopener">Google Maps</a>
+					<a class="map-link" id="apple-maps" target="_blank" rel="noopener">Apple Maps</a>
 				</div>
 				<p class="note" id="source"></p>
 				<p class="note" id="nearby"></p>

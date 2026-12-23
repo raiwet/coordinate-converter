@@ -87,13 +87,13 @@ html body { padding-bottom: 0; }  /* the site leaves room for its footer, which 
 	.coordinate-converter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); column-gap: 0; align-items: start;
 		grid-template-areas: "logo logo" "title title" "form out" "status out" "guide out"; grid-template-rows: auto auto auto auto 1fr;
 		transition: max-width 0.45s ease, grid-template-columns 0.45s ease, column-gap 0.45s ease; }
-	.coordinate-converter:has(> #out:not([hidden])) { max-width: calc(900px + 50px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 2.5rem; }
+	.coordinate-converter:has(> #results:not([hidden])) { max-width: calc(900px + 50px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 2.5rem; }
 	.coordinate-converter > .logo { grid-area: logo; } .coordinate-converter > h1 { grid-area: title; } .coordinate-converter > form { grid-area: form; } .coordinate-converter > .status { grid-area: status; }
-	.coordinate-converter > #out { grid-area: out; margin-top: 0; animation: results-in 0.3s ease 0.4s both; }  /* once the page has widened */
+	.coordinate-converter > #results { grid-area: out; margin-top: 0; animation: results-in 0.3s ease 0.4s both; }  /* once the page has widened */
 	.coordinate-converter > .status:empty { display: none; } .coordinate-converter > .foot { grid-area: guide; }
 	@keyframes results-in { from { opacity: 0; transform: translateX(1.5rem); } }
 }
 @media (min-width: 960px) and (prefers-reduced-motion: reduce) {
 	.coordinate-converter { transition: none; }
-	.coordinate-converter > #out { animation: none; }
+	.coordinate-converter > #results { animation: none; }
 }
