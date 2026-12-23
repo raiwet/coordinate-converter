@@ -1,5 +1,5 @@
 // The Coordinate Converter's tests
-import { test, expect, toolTests } from '../.site/tests/kit/common.mjs';
+import { test, expect, toolTests } from './.site/tests/kit/common.mjs';
 
 toolTests({ name: 'Coordinate Converter' });
 

@@ -1,7 +1,7 @@
 {
 	"name": "coordinate-converter",
 	"private": true,
-	"description": "Tests for the Coordinate Converter (the tool itself is plain files in docs/, served by GitHub Pages)",
+	"description": "Tests for the Coordinate Converter (the tool itself is plain files in ../docs/, served by GitHub Pages)",
 	"scripts": {
 		"test": "playwright test"
 	},
