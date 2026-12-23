@@ -1,99 +1,46 @@
-/* The tool's own look. look.js swaps in the site's when you come from raiwet.ca.
-   (:where() lets the site's styles win without any extra effort.) */
-:where(html) { --bg: #ffffff; --text: rgba(0, 0, 0, 0.8); --brand: #b8420a; --brand-ink: #ffffff; --brand-soft: #b8420a; --pill-bg: color-mix(in srgb, var(--brand-soft) 20%, var(--bg)); --text-muted: color-mix(in srgb, var(--brand) 40%, #595959); --box-bg: var(--bg); --box-radius: 10px; color-scheme: light dark; }
-:where(body) { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.6rem -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif; }
-:where(a) { color: inherit; }
-::placeholder { color: var(--text-muted); opacity: 0.75; }
-@media (prefers-color-scheme: dark) {
-	:where(html) { --bg: #1d1a18; --text: rgba(255, 255, 255, 0.88); --brand: #ff9a5c; --brand-ink: #1d1a18; --text-muted: color-mix(in srgb, var(--brand) 40%, #a6a6a6); --box-bg: color-mix(in srgb, var(--brand) 18%, var(--bg)); --brand-soft: #ff9a5c; }
-}
+/* The tool's own colours. look.js swaps in the site's when you come from raiwet.ca. */
+:where(html) { --brand: #b8420a; }
+@media (prefers-color-scheme: dark) { :where(html) { --brand: #ff9a5c; } }
 
-[hidden] { display: none !important; }
-.coordinate-converter { max-width: 40rem; margin: 0 auto; padding: 0 25px 3rem; }
-/* The tool's own look has its logo where the site has its nav. The space for
-   it adds up to the nav's (70px and a 3rem gap), so everything below sits in
-   exactly the same place in both looks. */
-.nav:empty + .coordinate-converter { padding-top: calc(70px + 3rem - 64px - 1rem); }
-html body { padding-bottom: 0; }  /* the site leaves room for its footer, which tools don't have */
-.coordinate-converter h1 { margin: 0 0 1.5rem; font-size: clamp(1.4rem, 7.6vw, 2.6rem); line-height: 1.1; }  /* one line, even on phones */
-.coordinate-converter .logo { display: none; width: 64px; height: 64px; margin: 0 0 1rem; }
-.nav:empty + .coordinate-converter .logo { display: block; }
-.coordinate-converter p, .coordinate-converter dd, .coordinate-converter dt, .coordinate-converter li { font-size: 1rem; line-height: 1.6; }
-.coordinate-converter label { display: block; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 600; }
-.coordinate-converter input, .coordinate-converter select {
-	box-sizing: border-box;
-	height: 48px;
-	padding: 0 1.1rem;
-	border: 2px solid var(--brand);
-	border-radius: var(--box-radius);
-	background: var(--box-bg);
-	color: var(--text);
-	font: inherit;
-	font-size: 1rem;
-}
-.coordinate-converter input { width: 100%; }
-.coordinate-converter select { height: 40px; padding: 0 0.7rem; border-radius: var(--box-radius); }
-.coordinate-converter button, .coordinate-converter .map-link {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
-	box-sizing: border-box;
-	min-height: 44px;
-	padding: 0 1.2rem;
-	border: 2px solid var(--brand);
-	border-radius: 22px;
-	background: none;
-	color: var(--text);
-	font: inherit;
-	font-size: 1rem;
-	font-weight: 600;
-	cursor: pointer;
-	touch-action: manipulation;
-}
-.coordinate-converter .map-link { text-decoration: none; }
-.coordinate-converter button.main { background: var(--brand); color: var(--brand-ink); }
-.coordinate-converter button.copy { flex: none; min-width: 5.6rem; padding: 0 0.8rem; font-weight: 400; }
-.coordinate-converter :is(button, .map-link, summary):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-.coordinate-converter :is(input, select):focus { outline: none; }  /* no ring around boxes you type in: the cursor shows where you are */
-.row { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.9rem 0; }
-.status { min-height: 1.6rem; margin: 0 0 1rem; }
+.tool .status { margin-top: 0; }
 
+/* The answers: one row for each kind of coordinate, with a Copy button */
 .results { margin: 0 0 1.2rem; padding: 0.3rem 1.2rem; border-radius: 20px; background: var(--pill-bg); }
 .result { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 0; }
 .result + .result { border-top: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); }
 .result > div { flex: 1; min-width: 0; }
 .result small { display: block; color: var(--text-muted); font-size: 0.9rem; }
 .result output { display: block; font: 600 1.1rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.tool .copy { flex: none; min-width: 5.6rem; padding: 0 0.8rem; font-weight: 400; }
 .utm-zone { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.2rem; }
-.utm-zone label { margin: 0; }
+.tool .utm-zone label { margin: 0; }
+.tool .utm-zone select { width: auto; }
 .note { margin: 0 0 1rem; }
 
-#guide p { margin: 0.3rem 0 0.8rem; }
-#guide dl { margin: 0 0 1rem; }
-#guide dt { font-weight: 600; }
-#guide dd { margin: 0 0 0.6rem; }
-#guide code { font-size: 0.95em; overflow-wrap: anywhere; }
-#guide a { text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: 0.2em; }
-/* Other buttons and unpicked choices: a light tint, no border; greyed out: a faint dashed outline */
-:where(html) { --btn-bg: var(--pill-bg); }
-@media (prefers-color-scheme: dark) { :where(html) { --btn-bg: color-mix(in srgb, var(--brand) 26%, var(--bg)); } }
-.coordinate-converter button:not(.main), .coordinate-converter .map-link { background: var(--btn-bg); border-color: transparent; }
-.coordinate-converter button:disabled { background: none; border: 2px dashed color-mix(in srgb, var(--brand) 30%, var(--bg)); }
-@media (hover: hover) { .coordinate-converter button:not(.main):not(:disabled):hover, .coordinate-converter .map-link:hover { background: color-mix(in srgb, var(--brand) 12%, var(--btn-bg)); } }
 /* On a computer: one centred column to start, like on a phone. Once there are answers, the
    page widens to the left and they slide in beside it; the Guide stays under the box. */
 @media (min-width: 960px) {
-	.coordinate-converter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); column-gap: 0; align-items: start;
-		grid-template-areas: "logo logo" "title title" "form out" "status out" "guide out"; grid-template-rows: auto auto auto auto 1fr;
-		transition: max-width 0.45s ease, grid-template-columns 0.45s ease, column-gap 0.45s ease; }
-	.coordinate-converter:has(> #results:not([hidden])) { max-width: calc(900px + 50px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 2.5rem; }
-	.coordinate-converter > .logo { grid-area: logo; } .coordinate-converter > h1 { grid-area: title; } .coordinate-converter > form { grid-area: form; } .coordinate-converter > .status { grid-area: status; }
-	.coordinate-converter > #results { grid-area: out; margin-top: 0; animation: results-in 0.3s ease 0.4s both; }  /* once the page has widened */
-	.coordinate-converter > .status:empty { display: none; } .coordinate-converter > .foot { grid-area: guide; }
+	main.tool {
+		max-width: 40rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+		grid-template-rows: auto auto auto auto 1fr;
+		grid-template-areas: "logo logo" "title title" "form out" "status out" "guide out";
+		column-gap: 0;
+		align-items: start;
+		transition: max-width 0.45s ease, grid-template-columns 0.45s ease, column-gap 0.45s ease;
+	}
+	main.tool:has(> #results:not([hidden])) { max-width: calc(900px + 50px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 2.5rem; }
+	.tool > .logo { grid-area: logo; }
+	.tool > h1 { grid-area: title; }
+	.tool > form { grid-area: form; }
+	.tool > .status { grid-area: status; }
+	.tool > .status:empty { display: none; }
+	.tool > .foot { grid-area: guide; }
+	#results { grid-area: out; animation: results-in 0.3s ease 0.4s both; }  /* once the page has widened */
 	@keyframes results-in { from { opacity: 0; transform: translateX(1.5rem); } }
 }
 @media (min-width: 960px) and (prefers-reduced-motion: reduce) {
-	.coordinate-converter { transition: none; }
-	.coordinate-converter > #results { animation: none; }
+	main.tool { transition: none; }
+	#results { animation: none; }
 }
