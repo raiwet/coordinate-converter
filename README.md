@@ -11,7 +11,9 @@ Live at **[raiwet.ca/coordinate-converter](https://raiwet.ca/coordinate-converte
 | `docs/index.html` | The page |
 | `docs/assets/css/style.css` | This tool's own styles |
 | `docs/assets/js/math.js` | The math |
-| `docs/assets/js/app.js` | Looking up the official grids, and the page itself |
+| `docs/assets/js/app.js` | Looking up the official grids, and converting one location |
+| `docs/assets/js/list.js` | Reading a pasted list, and writing it out as a table, CSV, KML or GPX |
+| `docs/assets/js/list-page.js` | The Multiple tab |
 | `docs/assets/svg/icon.svg`, `docs/assets/png/icon.png` | Its icon (the PNG is for home screens) |
 
 ## Tests

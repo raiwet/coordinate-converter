@@ -1,8 +1,8 @@
 /* The tool's own colours. look.js swaps in the site's when you come from raiwet.ca. */
 @layer tool {  /* after the shared layers, before states (see tool.css) */
 
-:where(html) { --brand: #b8420a; }
-@media (prefers-color-scheme: dark) { :where(html) { --brand: #ff9a5c; } }
+:where(html) { --brand: #b8420a; --danger-text: #b42318; }
+@media (prefers-color-scheme: dark) { :where(html) { --brand: #ff9a5c; --danger-text: #ff8a80; } }
 
 .tool .status { margin-top: 0; }
 
@@ -19,6 +19,18 @@
 .tool .utm-zone select { width: auto; }
 .note { margin: 0 0 1rem; }
 
+/* One location, or a list */
+.views { grid-template-columns: repeat(2, 1fr); margin: 0 0 1.4rem; }
+main.tool:not(:has([value="list"]:checked)) > #list { display: none; }
+main.tool:has([value="list"]:checked) > :is(#form, #status, #results) { display: none; }
+.list-table { margin: 0 0 1.2rem; overflow-x: auto; }
+.list-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.list-table :is(th, td) { padding: 0.55rem 1.2rem 0.55rem 0; border-top: 1px solid var(--pill-bg); font-size: 0.95rem; text-align: left; white-space: nowrap; }
+.list-table th { border-top: 0; color: var(--text-muted); font-weight: 400; }
+.list-table td:first-child { font-weight: 600; }
+.unread b { color: var(--danger-text); }
+.unread span { color: var(--text-muted); }
+
 /* On a computer: one centred column to start, like on a phone. Once there are answers, the
    page widens to the left and they slide in beside it; the Guide stays under the box. */
 @media (min-width: 960px) {
@@ -26,15 +38,17 @@
 		max-width: 40rem;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
-		grid-template-rows: auto auto auto auto 1fr;
-		grid-template-areas: "logo logo" "title title" "form out" "status out" "guide out";
+		grid-template-rows: auto auto auto auto auto 1fr;
+		grid-template-areas: "logo logo" "title title" "views views" "form out" "status out" "guide out";
 		column-gap: 0;
 		align-items: start;
 		transition: max-width 0.45s ease, grid-template-columns 0.45s ease, column-gap 0.45s ease;
 	}
 	main.tool:has(> #results:not([hidden])) { max-width: calc(900px + 50px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 2.5rem; }
+	main.tool:has([value="list"]:checked) { display: block; max-width: calc(900px + 50px); transition: none; }  /* a list needs the width */
 	.tool > .logo { grid-area: logo; }
 	.tool > h1 { grid-area: title; }
+	.tool > .views { grid-area: views; justify-self: start; grid-template-columns: repeat(2, 8.5rem); }
 	.tool > form { grid-area: form; }
 	.tool > .status { grid-area: status; }
 	.tool > .status:empty { display: none; }

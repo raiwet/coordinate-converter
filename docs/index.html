@@ -11,6 +11,9 @@
 	  3. No signal or no answer: calculated from the survey's rules alone.
 	The page always says which one it used.
 
+	The Multiple tab converts many at once, on the device (list.js reads the list,
+	list-page.js is the tab). It uses the services only if asked to.
+
 	A link can fill in the box:  /coordinate-converter/?q=04-12-017-20W2
 -->
 <html lang="en">
@@ -57,6 +60,11 @@
 			<img class="logo" src="assets/svg/icon.svg" alt="">
 			<h1>Coordinate Converter</h1>
 
+			<div class="choices views" role="radiogroup" aria-label="How many locations">
+				<label><input type="radio" name="view" value="one" checked><span>Single</span></label>
+				<label><input type="radio" name="view" value="list"><span>Multiple</span></label>
+			</div>
+
 			<form id="form">
 				<label for="location">LSD, lat/long or UTM</label>
 				<input id="location" type="text" placeholder="04-12-017-20W2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
@@ -83,6 +91,35 @@
 				<p class="note" id="nearby"></p>
 			</div>
 
+			<div id="list">
+				<form id="list-form">
+					<label for="list-text">Paste your locations, one per line</label>
+					<textarea id="list-text" rows="7" placeholder="DDH-01, 13U, 527060, 5588240&#10;DDH-02, 50.4452, -104.6189&#10;DDH-03, 04-12-017-20W2" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+					<div class="row">
+						<button class="main">Convert</button>
+					</div>
+				</form>
+				<p class="status" id="list-status" role="status"></p>
+				<div class="utm-zone" id="list-zone-row" hidden><label for="list-zone">UTM zone for lines without one</label><select id="list-zone"><option value="">Pick one</option></select></div>
+				<div id="list-results" hidden>
+					<div class="list-table" tabindex="0" role="region" aria-label="Converted locations">
+						<table>
+							<thead><tr><th>Name</th><th>LSD</th><th>Latitude</th><th>Longitude</th><th>Zone</th><th>Easting</th><th>Northing</th><th>Note</th></tr></thead>
+							<tbody id="list-rows"></tbody>
+						</table>
+					</div>
+					<div class="row">
+						<button type="button" id="list-copy">Copy table</button>
+						<button type="button" id="list-csv">CSV</button>
+						<button type="button" id="list-kml">KML</button>
+						<button type="button" id="list-gpx">GPX</button>
+					</div>
+					<p class="note" id="list-source"></p>
+					<div class="row"><button type="button" id="list-official">Use the official grid</button></div>
+					<p class="note muted" id="list-official-note">More accurate for LSDs, but it sends these locations to the Alberta or federal government's map service. Up to 20 at a time.</p>
+				</div>
+			</div>
+
 			<div class="foot">
 				<button type="button" id="open-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Guide</span></button>
 			</div>
@@ -100,6 +137,18 @@
 						</dl>
 					</section>
 					<section class="part">
+						<h3>Converting several at once</h3>
+						<p>In the Multiple tab, paste rows from Excel or type one location per line. Commas, tabs, semicolons and spaces all work, and a line can start with a name: <code>DDH-01, 13U, 527060, 5588240</code></p>
+						<dl>
+							<dt>Easting and northing</dt><dd>Either order works: the northing is the one with 7 digits. <code>527,060</code> is read as one number.</dd>
+							<dt>Latitude and longitude</dt><dd>Either order works in Canada, as long as longitudes are over 90 or have a minus sign. If it can't tell, it takes latitude first. Use a point for decimals, not a comma.</dd>
+							<dt>UTM zone</dt><dd>Put it on each line, or pick one for the whole list when asked. It's never guessed.</dd>
+							<dt>Headings</dt><dd>If the first row has headings like Hole, Easting and Northing, they decide which column is which. For land locations in separate columns, use LSD, Sec, Twp, Rge and Mer.</dd>
+						</dl>
+						<p>Lines it can't read stay in the table, marked with the reason. CSV opens in Excel, KML in Google Earth, and GPX in most GPS units and apps.</p>
+						<p>You can convert up to 1,000 lines at a time. <b>Use the official grid</b> looks up 20 at a time at most, so it doesn't flood the government map services.</p>
+					</section>
+					<section class="part">
 						<h3>How accurate it is</h3>
 						<p>A land description gives you the centre of that LSD, quarter or section. An LSD is about 400 m across. Latitude, longitude and UTM convert to within a metre (NAD83 and WGS84 are treated as the same).</p>
 						<dl>
@@ -112,6 +161,7 @@
 					<section class="part">
 						<h3>Privacy</h3>
 						<p>To look up the land grid, the land description or coordinates are sent to the Alberta or federal government's map service. This page doesn't save anything.</p>
+						<p>Lists are converted on your device. They're sent only if you tap <b>Use the official grid</b>.</p>
 					</section>
 					<section class="part">
 						<h3>Link to a location</h3>
@@ -128,5 +178,7 @@
 		<script src="assets/js/math.js"></script>
 
 		<script src="assets/js/app.js"></script>
+		<script src="assets/js/list.js"></script>
+		<script src="assets/js/list-page.js"></script>
 	</body>
 </html>
