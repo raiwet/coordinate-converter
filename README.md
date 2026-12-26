@@ -4,6 +4,15 @@ Convert between Saskatchewan and Alberta legal land descriptions (LSD), latitude
 
 Live at **[raiwet.ca/coordinate-converter](https://raiwet.ca/coordinate-converter/)**, served by GitHub Pages from `docs/`.
 
+## Before relying on it
+
+- **It isn't a survey.** Don't use it for staking, licensing, or anything else that needs a legal one.
+- **A land description gives its middle.** An LSD is about 400 m across, so a point worked out from one can be a couple of hundred metres from the spot that was meant.
+- **How good the land grid is depends on where it came from.** Alberta's is the province's own survey grid. Saskatchewan's and Manitoba's are estimated by dividing up federal township outlines. With no signal, or in a pasted list, it's calculated from the survey's rules: most of Saskatchewan is within about 200 m, but a few spots are much further off, and Manitoba is rougher. The page says which one was used.
+- **East of the Principal Meridian isn't covered.**
+- **NAD83 and WGS84 are treated as the same,** which is good to about a metre or two. NAD27 isn't converted: coordinates from older maps and drill logs that use it can be off by a couple of hundred metres.
+- **It relies on two free government map services,** one from Alberta and one federal. If one moves or shuts down, it falls back on the calculated grid. To look something up, the location is sent to them.
+
 ## Files
 
 | File | What it is |
