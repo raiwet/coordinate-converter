@@ -67,11 +67,30 @@ const Lookup = (function () {
 // ═════════════════════════════════════════════
 (function () {
 	const $ = id => document.getElementById(id);
-	const SOURCES = {
-		alberta: "Land grid: Alberta's official survey grid.",
-		canada: 'Land grid: estimated from the federal township outline. Check it on the map.',
-		calculated: 'Land grid: calculated only, because no official grid answered. It can be off by 200 m or more. Check it on the map.',
-	};
+	// Where the answer came from, and what to do about it. An LSD was either worked out, or typed in to get its coordinates.
+	function sourceNote(point, wasTyped) {
+		if (!point.from) return "LSDs only cover the Prairies and BC's Peace River area.";
+		const name = $('lsd-label').textContent === 'LSD' ? 'LSD' : $('lsd-label').textContent.toLowerCase();
+		if (wasTyped) return `The coordinates are for the middle of the ${name}. ` + {
+			alberta: "They're from Alberta's official survey grid.",
+			canada: "They're an estimate, worked out from the federal government's township map. Open Google Maps or Apple Maps above to see if it's the spot you expect.",
+			calculated: "They're a rough estimate, because the government's map didn't answer, and can be off by 200 m or more. Try again with a better signal, or open Google Maps or Apple Maps above to see if it's the spot you expect.",
+		}[point.from];
+		return (point.road ? 'This spot is on a road allowance, so the LSD shown is the one beside it. ' : '') + {
+			alberta: "The LSD is from Alberta's official survey grid.",
+			canada: "The LSD is an estimate, worked out from the federal government's township map. If you're near the edge of one, it could be the one next to it. For anything legal, check a survey plan.",
+			calculated: "The LSD is a rough estimate, because the government's map didn't answer. It can be off by 200 m or more. Try again with a better signal, and for anything legal, check a survey plan.",
+		}[point.from];
+	}
+
+	// Which NAD the answers are in, and a warning only for coordinates that could be in the older one
+	const IN_NAD83 = 'Everything here is in NAD83, which matches GPS and phones to within a metre or two.';
+	function datumNote(asked, isFromPhone) {
+		if (asked.isNAD27) return 'Your coordinates were changed from NAD27 to NAD83. ' + IN_NAD83;
+		const isSure = asked.land || isFromPhone || Geo.datumIn($('location').value) || !NAD27.toNAD83(asked.point);
+		return isSure ? IN_NAD83 : IN_NAD83 + ' Did yours come from an older map or drill log? They often use NAD27, an older system, and the spot shown could be about 200 m off. If so, tap NAD27 above.';
+	}
+
 	const isNAD27 = () => document.querySelector('[name=datum]:checked').value === '27';
 	let shownPoint = null, latestRequest = 0;  // turn: ignore answers to an older question
 
@@ -85,7 +104,7 @@ const Lookup = (function () {
 		$('result-utm').textContent = `${u.zone}${u.band} ${Math.round(u.easting)} ${Math.round(u.northing)}`;
 	}
 
-	function show(point) {
+	function show(point, wasTyped) {
 		shownPoint = point;
 		const dd = `${point.lat.toFixed(6)}, ${point.lon.toFixed(6)}`, label = Geo.format(point.land);
 		$('lsd-label').textContent = !point.land || point.land.lsd ? 'LSD' : point.land.quarter ? 'Quarter' : 'Section';
@@ -97,12 +116,12 @@ const Lookup = (function () {
 		const pointQuery = `${point.lat.toFixed(6)},${point.lon.toFixed(6)}`;
 		$('google-maps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pointQuery);
 		$('apple-maps').href = 'https://maps.apple.com/?ll=' + pointQuery + '&q=' + encodeURIComponent(label || pointQuery);
-		$('source').textContent = (point.road ? 'This is on a road allowance; the LSD shown is beside it. ' : '') + (SOURCES[point.from] || "LSDs only cover the Prairies and BC's Peace River area.");
-		$('nearby').textContent = point.nearby && point.nearby.length ? 'It could also be ' + point.nearby.join(', ') + '.' : '';
+		$('source').textContent = sourceNote(point, wasTyped);
+		$('nearby').textContent = point.nearby && point.nearby.length ? 'It could also be one next to it: ' + point.nearby.join(', ') + '.' : '';
 		$('results').hidden = false;
 	}
 
-	async function convert(asked, note) {
+	async function convert(asked, phoneNote) {
 		const mine = ++latestRequest;
 		$('results').hidden = true;
 		$('status').textContent = 'Looking it up…';
@@ -116,9 +135,9 @@ const Lookup = (function () {
 		}
 		if (mine !== latestRequest) return;
 		$('utm-zone').value = '';
-		show(result);
-		$('datum-note').textContent = asked.land ? 'These are in NAD83.' : asked.isNAD27 ? 'Read as NAD27, and moved to NAD83. All of these are in NAD83.' : 'Read as NAD83, and shown in it. If it came from an older map or drill log, check that it isn\u2019t NAD27.';
-		$('status').textContent = note || (asked.guessed ? 'Read the longitude as west.' : '');
+		show(result, !!asked.land);
+		$('datum-note').textContent = datumNote(asked, !!phoneNote);
+		$('status').textContent = phoneNote || (asked.guessed ? 'Your longitude had no minus sign or W, so it was read as west.' : '');
 	}
 
 	function submit() {

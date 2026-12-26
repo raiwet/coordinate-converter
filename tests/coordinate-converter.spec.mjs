@@ -88,7 +88,7 @@ test('the official grid is asked only when tapped', async ({ page }) => {
 	const { asked } = await list(page, 'A, 04-12-017-20W2\nB, 50.4452, -104.6189');
 	expect(asked).toEqual([]);
 	await page.click('#list-official');
-	await expect(page.locator('#list-source')).toContainText('2 still calculated only');
+	await expect(page.locator('#list-source')).toContainText('2 still a rough estimate');
 	expect(asked.length).toBeGreaterThan(0);
 });
 
@@ -136,10 +136,10 @@ test('one location: picking NAD27 moves it, and it says which was used', async (
 	await page.fill('#location', '13U 527060 5588240');
 	await page.click('#form .main');
 	await expect(page.locator('#result-utm')).toHaveText('13U 527060 5588240');
-	await expect(page.locator('#datum-note')).toContainText('Read as NAD83');
+	await expect(page.locator('#datum-note')).toContainText('tap NAD27 above');
 	await page.click('label:has([name=datum][value="27"])');  // the answer follows, without tapping Convert again
 	await expect(page.locator('#result-utm')).toHaveText(REGINA_MOVED.join(' '));
-	await expect(page.locator('#datum-note')).toContainText('moved to NAD83');
+	await expect(page.locator('#datum-note')).toContainText('changed from NAD27 to NAD83');
 	await page.fill('#location', '04-12-017-20W2');  // the same spot in either
 	await page.click('#form .main');
 	await expect(page.locator('#result-lsd')).toHaveText('04-12-017-20W2');
@@ -151,7 +151,7 @@ test('one location: picking NAD27 moves it, and it says which was used', async (
 test('what a line, a heading or a link says about its datum comes first', async ({ page }) => {
 	const { rows } = await list(page, 'A, NAD27, 13U, 527060, 5588240\nB, 13U, 527060, 5588240');
 	expect((await rows()).map(utm)).toEqual([REGINA_MOVED, REGINA]);
-	expect((await rows())[0][1 + NOTE]).toBe('Moved from NAD27.');
+	expect((await rows())[0][1 + NOTE]).toBe('Changed from NAD27 to NAD83.');
 	await page.click('label:has([name=list-datum][value="27"])');
 	expect((await rows()).map(utm)).toEqual([REGINA_MOVED, REGINA_MOVED]);
 	await page.fill('#list-text', 'Hole\tE_NAD83\tN_NAD83\tZone\nH1\t527060\t5588240\t13');
@@ -159,4 +159,31 @@ test('what a line, a heading or a link says about its datum comes first', async 
 	expect((await rows()).map(utm)).toEqual([REGINA]);
 	await page.goto('./?q=13U 527060 5588240&datum=nad27');
 	await expect(page.locator('#result-utm')).toHaveText(REGINA_MOVED.join(' '), { timeout: 20000 });
+});
+
+test('the notes say what to do, and warn about NAD27 only when it could be', async ({ page, context }) => {
+	await context.grantPermissions(['geolocation']);
+	await context.setGeolocation({ latitude: 50.4452, longitude: -104.6189 });
+	let answers = false;  // whether the federal map answers, with a township around Regina
+	await context.route(url => url.hostname !== 'localhost', route => answers && /sac-isc/.test(route.request().url())
+		? route.fulfill({ json: { features: [{ attributes: { TWP: 17, RGE: 20, MERIDIAN: 'W2' }, geometry: { rings: [[[-104.75, 50.3975], [-104.6125, 50.3975], [-104.6125, 50.4848], [-104.75, 50.4848], [-104.75, 50.3975]]] } }] }, headers: { 'access-control-allow-origin': '*' } })
+		: route.abort());
+	const convert = async text => { await page.fill('#location', text); await page.click('#form .main'); await expect(page.locator('#results')).toBeVisible(); };
+	const source = page.locator('#source'), datum = page.locator('#datum-note');
+	await page.goto('./');
+	await convert('50.4452, -104.6189');
+	await expect(source).toContainText('The LSD is a rough estimate');
+	await expect(datum).toContainText('older map');
+	await convert('NAD83 13U 527060 5588240');  // it says which
+	await expect(datum).not.toContainText('older map');
+	await convert('48.8584 N, 2.2945 E');  // Paris never used it
+	await expect(datum).not.toContainText('older map');
+	await convert('04-12-017-20W2');
+	await expect(source).toContainText('The coordinates are for the middle of the LSD');
+	await expect(datum).not.toContainText('older map');
+	answers = true;
+	await page.click('#use-my-location');
+	await expect(source).toContainText("The LSD is an estimate, worked out from the federal government's township map");
+	await expect(page.locator('#status')).toContainText('Your location');
+	await expect(datum).not.toContainText('older map');  // a phone never uses it
 });

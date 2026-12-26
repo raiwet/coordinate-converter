@@ -51,7 +51,7 @@
 		const good = rows.filter(r => r.point).length;
 		for (const id of ['list-copy', 'list-csv', 'list-kml', 'list-gpx']) $(id).disabled = !good;
 		$('list-official').disabled = !good || good > MOST_LOOKUPS;
-		$('list-source').textContent = 'LSDs were calculated on this device. In Saskatchewan most are within about 200 m, but a few are much further off.';
+		$('list-source').textContent = 'Any LSDs here, and coordinates worked out from an LSD, are rough estimates made on this device. In Saskatchewan most are within about 200 m, but a few are much further off. For closer ones, tap Use the official grid below.';
 		draw();
 		summarize();
 	}
@@ -84,8 +84,8 @@
 		$('list-official').disabled = false;
 		$('list-source').textContent = [
 			from.alberta && `${from.alberta} from Alberta's official survey grid.`,
-			from.canada && `${from.canada} estimated from federal township outlines.`,
-			from.calculated && `${from.calculated} still calculated only, because no official grid answered.`,
+			from.canada && `${from.canada} estimated from the federal government's township map. Near an edge, the right LSD could be the one next to it.`,
+			from.calculated && `${from.calculated} still a rough estimate, because the government's map didn't answer. Try again with a better signal.`,
 		].filter(Boolean).join(' ') || 'None of these are on the land grid.';
 	}
 

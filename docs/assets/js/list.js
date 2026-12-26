@@ -206,7 +206,7 @@ const List = (function () {
 		r.zoneOut = `${u.zone}${u.band}`;
 		r.easting = String(Math.round(u.easting));
 		r.northing = String(Math.round(u.northing));
-		r.note = [!inCanada(r.point) ? 'Outside Canada. Check it.' : r.west ? 'Read the longitude as west.' : '', r.isNAD27 && !r.land ? 'Moved from NAD27.' : ''].filter(Boolean).join(' ');
+		r.note = [!inCanada(r.point) ? 'Outside Canada. Check it.' : r.west ? 'No minus sign or W, so read as west.' : '', r.isNAD27 && !r.land ? 'Changed from NAD27 to NAD83.' : ''].filter(Boolean).join(' ');
 	}
 
 	// ── Writing it out ───────────────────────────
