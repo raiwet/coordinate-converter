@@ -15,6 +15,7 @@
 	list-page.js is the tab). It uses the services only if asked to.
 
 	A link can fill in the box:  /coordinate-converter/?q=04-12-017-20W2
+	Add &datum=nad27 if the coordinates are in NAD27.
 -->
 <html lang="en">
 	<head>
@@ -68,6 +69,13 @@
 			<form id="form">
 				<label for="location">LSD, lat/long or UTM</label>
 				<input id="location" type="text" placeholder="04-12-017-20W2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+				<div class="datum">
+					<span class="label" id="datum-label">Coordinates are in</span>
+					<div class="choices" role="radiogroup" aria-labelledby="datum-label">
+						<label><input type="radio" name="datum" value="83" checked><span>NAD83</span></label>
+						<label><input type="radio" name="datum" value="27"><span>NAD27</span></label>
+					</div>
+				</div>
 				<div class="row">
 					<button class="main">Convert</button>
 					<button type="button" id="use-my-location">My location</button>
@@ -89,13 +97,20 @@
 				</div>
 				<p class="note" id="source"></p>
 				<p class="note" id="nearby"></p>
-				<p class="note muted">Coordinates are read and shown as NAD83. NAD27 ones, common on older maps and drill logs, aren't converted: in UTM, they'd be about 220 m off in Saskatchewan.</p>
+				<p class="note muted" id="datum-note"></p>
 			</div>
 
 			<div id="list">
 				<form id="list-form">
 					<label for="list-text">Paste your locations, one per line</label>
 					<textarea id="list-text" rows="7" placeholder="DDH-01, 13U, 527060, 5588240&#10;DDH-02, 50.4452, -104.6189&#10;DDH-03, 04-12-017-20W2" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+					<div class="datum">
+						<span class="label" id="list-datum-label">Coordinates are in</span>
+						<div class="choices" role="radiogroup" aria-labelledby="list-datum-label">
+							<label><input type="radio" name="list-datum" value="83" checked><span>NAD83</span></label>
+							<label><input type="radio" name="list-datum" value="27"><span>NAD27</span></label>
+						</div>
+					</div>
 					<div class="row">
 						<button class="main">Convert</button>
 					</div>
@@ -116,7 +131,7 @@
 						<button type="button" id="list-gpx">GPX</button>
 					</div>
 					<p class="note" id="list-source"></p>
-					<p class="note muted">Coordinates are read and shown as NAD83. NAD27 ones, common on older maps and drill logs, aren't converted: in UTM, they'd be about 220 m off in Saskatchewan.</p>
+					<p class="note muted">These are all in NAD83.</p>
 					<div class="row"><button type="button" id="list-official">Use the official grid</button></div>
 					<p class="note muted" id="list-official-note">More accurate for LSDs, but it sends these locations to the Alberta or federal government's map service. Up to 20 at a time.</p>
 				</div>
@@ -151,6 +166,17 @@
 						<p>You can convert up to 1,000 lines at a time. <b>Use the official grid</b> looks up 20 at a time at most, so it doesn't flood the government map services.</p>
 					</section>
 					<section class="part">
+						<h3>NAD27 or NAD83</h3>
+						<p>A datum is what coordinates are measured from. The same numbers in the wrong one land somewhere else: in Saskatchewan, about <b>220 m</b> off in UTM, mostly north to south, and 40 to 60 m off in latitude and longitude.</p>
+						<dl>
+							<dt>NAD83</dt><dd>What phones, GPS units and most maps use now. WGS84 is treated as the same: they're within a metre or two.</dd>
+							<dt>NAD27</dt><dd>What most maps, claims and drill logs used until the 1990s, and some still do. Look for it in a map's margin or a log's header.</dd>
+						</dl>
+						<p>Pick the one your coordinates are in. The answers are always in NAD83. If a line or a heading says NAD27 or NAD83, that's used instead. A land description is the same spot either way.</p>
+						<p>The change follows Natural Resources Canada's NTv2 grid. In Saskatchewan it's within about a metre of theirs. In the rest of Canada it's usually within a metre or so, but can be over 30 m off in a few spots up north, so use their own tool there. Local grids and surveys tied to old markers can be off by more than any of this.</p>
+						<p>Not sure which one you have? Try both, and see which lands on something you can recognize on the map, like an old drill pad or a road.</p>
+					</section>
+					<section class="part">
 						<h3>How accurate it is</h3>
 						<p>A land description gives you the centre of that LSD, quarter or section. An LSD is about 400 m across. Latitude, longitude and UTM convert to within a metre (NAD83 and WGS84 are treated as the same).</p>
 						<dl>
@@ -158,7 +184,6 @@
 							<dt>Saskatchewan and Manitoba</dt><dd>Estimated by dividing up federal township outlines.</dd>
 							<dt>No signal</dt><dd>Calculated from the survey's rules. In Saskatchewan most points are within about 200 m, but a few are much further off. Manitoba is rougher, and east of the Principal Meridian isn't covered.</dd>
 						</dl>
-						<p><b>It doesn't convert NAD27.</b> Maps and drill logs from before the 1990s often use it, and some newer ones do too. Look for the datum in the map's margin or the log's header. If you put NAD27 coordinates in here, they come out about 220 m off in UTM in Saskatchewan, mostly north to south, and about 50 m off in latitude and longitude. Convert them to NAD83 first, with Natural Resources Canada's NTv2 tool or a GIS program.</p>
 						<p>Check the map before relying on it. Don't use it for staking, licensing or anything that needs a legal survey.</p>
 					</section>
 					<section class="part">
@@ -168,16 +193,17 @@
 					</section>
 					<section class="part">
 						<h3>Link to a location</h3>
-						<p>Add <code>?q=</code> and a location to this page's address, like <code>?q=04-12-017-20W2</code></p>
+						<p>Add <code>?q=</code> and a location to this page's address, like <code>?q=04-12-017-20W2</code>. For NAD27, add <code>&amp;datum=nad27</code> after it.</p>
 					</section>
 					<section class="part">
 						<h3>Sources</h3>
-						<p>Contains information licensed under the <a href="https://open.alberta.ca/licence" target="_blank" rel="noopener">Open Government Licence – Alberta</a> (Alberta Township System v4.1). Township outlines: Dominion Land Survey Grid, Government of Canada.</p>
+						<p>Contains information licensed under the <a href="https://open.alberta.ca/licence" target="_blank" rel="noopener">Open Government Licence – Alberta</a> (Alberta Township System v4.1). Township outlines (Dominion Land Survey Grid) and NAD27 shifts (NTv2, Natural Resources Canada): contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener">Open Government Licence – Canada</a>.</p>
 					</section>
 				</div>
 			</dialog>
 		</main>
 
+		<script src="assets/js/nad27.js"></script>
 		<script src="assets/js/math.js"></script>
 
 		<script src="assets/js/app.js"></script>

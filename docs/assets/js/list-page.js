@@ -6,6 +6,7 @@
 	const MOST_LINES = 1000;  // converted at a time: it's all on this device, so this only keeps an old phone from stalling
 	const MOST_LOOKUPS = 20;  // sent to the map services at a time: they're free public services, so go easy on them
 	const AT_ONCE = 3;  // questions to them at once
+	const isNAD27 = () => document.querySelector('[name=list-datum]:checked').value === '27';
 	let rows = [], latestList = 0;
 
 	for (let z = 7; z <= 22; z++) $('list-zone').add(new Option(z, z));
@@ -43,7 +44,7 @@
 			$('list-status').textContent = `That's ${lines.toLocaleString('en-CA')} lines. Paste up to ${MOST_LINES.toLocaleString('en-CA')} at a time.`;
 			return;
 		}
-		const result = List.read($('list-text').value, +$('list-zone').value || 0);
+		const result = List.read($('list-text').value, +$('list-zone').value || 0, isNAD27());
 		rows = result.rows;
 		$('list-zone-row').hidden = !result.needsZone;
 		$('list-results').hidden = !rows.length;
@@ -98,6 +99,7 @@
 
 	$('list-form').addEventListener('submit', e => { e.preventDefault(); $('list-text').blur(); convert(); });
 	$('list-zone').addEventListener('change', convert);
+	document.querySelectorAll('[name=list-datum]').forEach(choice => choice.addEventListener('change', () => { if (!$('list-results').hidden) convert(); }));
 	$('list-official').addEventListener('click', useOfficialGrid);
 	$('list-csv').addEventListener('click', () => download('locations.csv', 'text/csv', List.toCSV(rows)));
 	$('list-kml').addEventListener('click', () => download('locations.kml', 'application/vnd.google-earth.kml+xml', List.toKML(rows)));

@@ -3,14 +3,20 @@
 // ═════════════════════════════════════════════
 const Geo = (function () {
 	const toRadians = d => d * Math.PI / 180, toDegrees = r => r * 180 / Math.PI;
-	const A = 6378137, F = 1 / 298.257222101, E2 = F * (2 - F);
+	const A = 6378137, F = 1 / 298.257222101, E2 = F * (2 - F);  // the shape of the Earth in NAD83
 
 	// ── UTM (Krüger series, good to well under a millimetre in a zone) ──
 
-	const n = F / (2 - F), R = A / (1 + n) * (1 + n ** 2 / 4 + n ** 4 / 64);
-	const alpha = [n / 2 - 2 * n ** 2 / 3 + 5 * n ** 3 / 16 + 41 * n ** 4 / 180, 13 * n ** 2 / 48 - 3 * n ** 3 / 5 + 557 * n ** 4 / 1440, 61 * n ** 3 / 240 - 103 * n ** 4 / 140, 49561 * n ** 4 / 161280];
-	const beta = [n / 2 - 2 * n ** 2 / 3 + 37 * n ** 3 / 96 - n ** 4 / 360, n ** 2 / 48 + n ** 3 / 15 - 437 * n ** 4 / 1440, 17 * n ** 3 / 480 - 37 * n ** 4 / 840, 4397 * n ** 4 / 161280];
-	const K0 = 0.9996, e = Math.sqrt(E2);
+	function shapeOf(A, F) {
+		const E2 = F * (2 - F), n = F / (2 - F);
+		return {
+			E2, e: Math.sqrt(E2), R: A / (1 + n) * (1 + n ** 2 / 4 + n ** 4 / 64),
+			alpha: [n / 2 - 2 * n ** 2 / 3 + 5 * n ** 3 / 16 + 41 * n ** 4 / 180, 13 * n ** 2 / 48 - 3 * n ** 3 / 5 + 557 * n ** 4 / 1440, 61 * n ** 3 / 240 - 103 * n ** 4 / 140, 49561 * n ** 4 / 161280],
+			beta: [n / 2 - 2 * n ** 2 / 3 + 37 * n ** 3 / 96 - n ** 4 / 360, n ** 2 / 48 + n ** 3 / 15 - 437 * n ** 4 / 1440, 17 * n ** 3 / 480 - 37 * n ** 4 / 840, 4397 * n ** 4 / 161280],
+		};
+	}
+	const NEW = shapeOf(A, F), { R, alpha } = NEW;
+	const K0 = 0.9996, e = NEW.e;
 	const BANDS = 'CDEFGHJKLMNPQRSTUVWXX';
 	const midLon = zone => zone * 6 - 183;
 
@@ -35,7 +41,11 @@ const Geo = (function () {
 		return { zone, band, easting: 500000 + K0 * R * x, northing: K0 * R * y + (lat < 0 ? 10000000 : 0) };
 	}
 
-	function fromUTM(zone, easting, northing, south) {
+	// NAD27's UTM is drawn on an older, slightly flatter Earth: Clarke's, of 1866. The rest is worked out on NAD83's,
+	// so its numbers are first turned into latitude and longitude on its own
+	const CLARKE = { A: 6378206.4, F: 1 - 6356583.8 / 6378206.4 };
+	function fromUTM(zone, easting, northing, south, isNAD27) {
+		const { E2, R, beta, e } = isNAD27 ? shapeOf(CLARKE.A, CLARKE.F) : NEW;
 		const xi = (northing - (south ? 10000000 : 0)) / (K0 * R), eta = (easting - 500000) / (K0 * R);
 		let x = eta, y = xi;
 		beta.forEach((b, i) => {
@@ -210,10 +220,19 @@ const Geo = (function () {
 
 	// ── Reading what was typed ───────────────────
 
-	function parse(text) {
-		const s = text.trim().toUpperCase().replace(/[–—−]/g, '-').replace(/[’′‘]/g, "'").replace(/[”″“]|''/g, '"');
+	// isNAD27 is what to take coordinates as, if they don't say. A land location means the same spot either way
+	function parse(text, isNAD27 = false) {
+		const said = datumIn(text), isOld = said ? said === '27' : isNAD27;
+		const s = text.trim().toUpperCase().replace(/\(?NAD[\s_-]?(19)?(27|83)(?!\d)\)?/g, ' ').trim().replace(/[–—−]/g, '-').replace(/[’′‘]/g, "'").replace(/[”″“]|''/g, '"');
 		if (!s) throw new Error('Type a location first.');
-		return parseLand(s) || parseUTM(s) || parseLatLon(s);
+		const found = parseLand(s) || parseUTM(s, isOld) || parseLatLon(s);
+		if (found.point && isOld) { found.point = fromNAD27(found.point); found.isNAD27 = true; }
+		return found;
+	}
+	function fromNAD27(point) {
+		const moved = NAD27.toNAD83(point);
+		if (!moved) throw new Error("NAD27 can only be converted in Canada. Check the numbers.");
+		return moved;
 	}
 
 	function parseLand(s) {
@@ -236,7 +255,7 @@ const Geo = (function () {
 		return { land: description };
 	}
 
-	function parseUTM(s) {
+	function parseUTM(s, isOld) {
 		const t = s.replace(/\b(UTM|ZONE|NAD ?83|WGS ?84|EASTING|NORTHING)\b/g, ' ').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
 		const big = [...t.matchAll(/(^|[^\d.])([EN])?\s*:?\s*(\d{6,8}(?:\.\d+)?)\s*(?:M\b)?\s*([EN])?(?![A-Z0-9])/g)];
 		if (big.length !== 2) return null;
@@ -247,7 +266,7 @@ const Geo = (function () {
 		const [easting, northing] = swap ? [a[1], a[0]] : a, z = +zone[1];
 		if (z < 1 || z > 60) throw new Error('UTM zones go from 1 to 60.');
 		if (easting < 100000 || easting >= 1000000 || northing > 10000000) throw new Error("That easting or northing doesn't look right.");
-		const p = fromUTM(z, easting, northing, zone[2] ? zone[2] < 'N' : false);
+		const p = fromUTM(z, easting, northing, zone[2] ? zone[2] < 'N' : false, isOld);
 		return { point: p, zone: z };
 	}
 
@@ -301,5 +320,8 @@ const Geo = (function () {
 		return one(lat, 'N', 'S') + ' ' + one(lon, 'E', 'W');
 	}
 
-	return { parse, toUTM, fromUTM, calculate, calculateLSD, neighbours, inTownship, fromTownship, partOf, format, formatDMS, quarterOf };
+	// Which datum some text says it's in: '27', '83' (WGS84 counts), or ''
+	const datumIn = text => /NAD[\s_-]?(19)?27(?!\d)/i.test(text) ? '27' : /NAD[\s_-]?(19)?83(?!\d)|WGS[\s_-]?84/i.test(text) ? '83' : '';
+
+	return { datumIn, fromNAD27, parse, toUTM, fromUTM, calculate, calculateLSD, neighbours, inTownship, fromTownship, partOf, format, formatDMS, quarterOf };
 })();

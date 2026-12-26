@@ -16,8 +16,8 @@ const List = (function () {
 
 	// What a heading says its column is
 	const HEADINGS = [
-		['easting', /^(utm[ _]?)?(e|x|east|easting)([ _]?(utm|m|nad ?83|coord\w*|\(m\)))*$/],
-		['northing', /^(utm[ _]?)?(n|y|north|northing)([ _]?(utm|m|nad ?83|coord\w*|\(m\)))*$/],
+		['easting', /^(utm[ _]?)?(e|x|east|easting)([ _]?(utm|m|\(?nad[ _]?(?:27|83)\)?|coord\w*|\(m\)))*$/],
+		['northing', /^(utm[ _]?)?(n|y|north|northing)([ _]?(utm|m|\(?nad[ _]?(?:27|83)\)?|coord\w*|\(m\)))*$/],
 		['lat', /^lat(itude)?\b/],
 		['lon', /^(lon|long|longitude|lng)\b/],
 		['zone', /^(utm[ _]?)?zone$/],
@@ -130,14 +130,18 @@ const List = (function () {
 
 	const inCanada = p => p.lat > 41 && p.lat < 84 && p.lon > -142 && p.lon < -52;
 
-	function read(text, zoneForAll) {
+	// isNAD27 is what to take the list as, unless a heading or a line says otherwise
+	function read(text, zoneForAll, isNAD27 = false) {
 		const lines = tidy(text).split(/\r?\n/).map((line, i) => ({ line, number: i + 1 })).filter(l => l.line.trim());
 		if (!lines.length) return { rows: [], needsZone: 0 };
 		const roles = headingsOf(cellsOf(lines[0].line));
-		if (roles) lines.shift();
+		if (roles) {
+			const headings = cellsOf(lines.shift().line), said = Geo.datumIn(headings['easting' in roles ? roles.easting : roles.lat] || '') || Geo.datumIn(headings.join(' '));
+			if (said) isNAD27 = said === '27';
+		}
 		const rows = lines.map(({ line, number }) => {
-			const cells = cellsOf(line);
-			return { number, text: line.trim().replace(/\t+/g, '  '), ...(roles ? readByHeadings(cells, roles) : readFreely(cells)) };
+			const said = Geo.datumIn(line), cells = cellsOf(line).map(c => c.replace(/\(?\bNAD[\s_-]?(19)?(27|83)(?!\d)\)?/gi, ' ').trim());
+			return { isNAD27: said ? said === '27' : isNAD27, number, text: line.trim().replace(/\t+/g, '  '), ...(roles ? readByHeadings(cells, roles) : readFreely(cells)) };
 		});
 
 		// A plain number beside the easting is the zone if it stays the same down the list, not if it counts up
@@ -181,8 +185,9 @@ const List = (function () {
 					r.utmZone = zone ? +zone[1] : zoneForAll;
 					if (r.utmZone < 1 || r.utmZone > 60) throw new Error('UTM zones go from 1 to 60.');
 					if (!(easting >= 100000 && easting < 1000000 && northing >= 0 && northing <= 10000000)) throw new Error("That easting or northing doesn't look right.");
-					r.point = Geo.fromUTM(r.utmZone, easting, northing, zone && zone[2] ? zone[2] < 'N' : false);
+					r.point = Geo.fromUTM(r.utmZone, easting, northing, zone && zone[2] ? zone[2] < 'N' : false, r.isNAD27);
 				}
+				if (r.isNAD27 && !r.land) r.point = Geo.fromNAD27(r.point);
 			} catch (e) {
 				r.error = e.message;
 				delete r.point;
@@ -201,7 +206,7 @@ const List = (function () {
 		r.zoneOut = `${u.zone}${u.band}`;
 		r.easting = String(Math.round(u.easting));
 		r.northing = String(Math.round(u.northing));
-		r.note = !inCanada(r.point) ? 'Outside Canada. Check it.' : r.west ? 'Read the longitude as west.' : '';
+		r.note = [!inCanada(r.point) ? 'Outside Canada. Check it.' : r.west ? 'Read the longitude as west.' : '', r.isNAD27 && !r.land ? 'Moved from NAD27.' : ''].filter(Boolean).join(' ');
 	}
 
 	// ── Writing it out ───────────────────────────

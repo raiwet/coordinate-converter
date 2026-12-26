@@ -106,11 +106,57 @@ test('at most 20 are looked up, and 1,000 converted, at a time', async ({ page }
 	expect(asked).toEqual([]);
 });
 
-test('it says that NAD27 isn\u2019t converted, for one location and for a list', async ({ page }) => {
-	await list(page, 'A, 13U, 527060, 5588240');
-	await expect(page.locator('#list-results .note', { hasText: 'NAD27' })).toBeVisible();
-	await page.click('.views label:has-text("Single")');
+// ── NAD27 ────────────────────────────────────────
+
+// Worked out with PROJ and the official NTv2 grid, not with this tool: [zone, easting, northing] in NAD27, then in NAD83
+const MOVED = [
+	[13, 527060, 5588240, 527020.10, 5588463.07],  // Regina
+	[13, 690000, 6070000, 689967.61, 6070221.79],  // Flin Flon
+	[12, 640000, 6605000, 639948.12, 6605229.76],  // Uranium City
+	[13, 650000, 5445000, 649961.64, 5445221.83],  // Estevan
+	[12, 610000, 5530000, 609942.10, 5530222.37],  // Maple Creek
+];
+const REGINA_MOVED = ['13U', '527020', '5588463'];
+
+test('NAD27 moves to NAD83 as the official grid does', async ({ page }) => {
+	await page.goto('./');
+	for (const [zone, easting, northing, east, north] of MOVED) {
+		const made = await page.evaluate(([zone, easting, northing]) => { const { point } = Geo.parse(`${zone}U ${easting} ${northing}`, true); return Geo.toUTM(point.lat, point.lon, zone); }, [zone, easting, northing]);
+		expect(Math.hypot(made.easting - east, made.northing - north)).toBeLessThan(0.5);
+	}
+	const { lat, lon } = await page.evaluate(() => Geo.parse('50.4452, -104.6189', true).point);
+	expect(lat).toBeCloseTo(50.4452401, 5);
+	expect(lon).toBeCloseTo(-104.6194491, 5);
+	expect(await page.evaluate(() => { try { Geo.parse('10.5, -104.6', true); } catch (error) { return error.message; } })).toContain('only be converted in Canada');
+});
+
+test('one location: picking NAD27 moves it, and it says which was used', async ({ page, context }) => {
+	await context.route(url => url.hostname !== 'localhost', route => route.abort());
+	await page.goto('./');
 	await page.fill('#location', '13U 527060 5588240');
 	await page.click('#form .main');
-	await expect(page.locator('#results .note', { hasText: 'NAD27' })).toBeVisible();
+	await expect(page.locator('#result-utm')).toHaveText('13U 527060 5588240');
+	await expect(page.locator('#datum-note')).toContainText('Read as NAD83');
+	await page.click('label:has([name=datum][value="27"])');  // the answer follows, without tapping Convert again
+	await expect(page.locator('#result-utm')).toHaveText(REGINA_MOVED.join(' '));
+	await expect(page.locator('#datum-note')).toContainText('moved to NAD83');
+	await page.fill('#location', '04-12-017-20W2');  // the same spot in either
+	await page.click('#form .main');
+	await expect(page.locator('#result-lsd')).toHaveText('04-12-017-20W2');
+	const land = await page.locator('#result-utm').textContent();
+	await page.click('label:has([name=datum][value="83"])');
+	await expect(page.locator('#result-utm')).toHaveText(land);
+});
+
+test('what a line, a heading or a link says about its datum comes first', async ({ page }) => {
+	const { rows } = await list(page, 'A, NAD27, 13U, 527060, 5588240\nB, 13U, 527060, 5588240');
+	expect((await rows()).map(utm)).toEqual([REGINA_MOVED, REGINA]);
+	expect((await rows())[0][1 + NOTE]).toBe('Moved from NAD27.');
+	await page.click('label:has([name=list-datum][value="27"])');
+	expect((await rows()).map(utm)).toEqual([REGINA_MOVED, REGINA_MOVED]);
+	await page.fill('#list-text', 'Hole\tE_NAD83\tN_NAD83\tZone\nH1\t527060\t5588240\t13');
+	await page.click('#list-form .main');
+	expect((await rows()).map(utm)).toEqual([REGINA]);
+	await page.goto('./?q=13U 527060 5588240&datum=nad27');
+	await expect(page.locator('#result-utm')).toHaveText(REGINA_MOVED.join(' '), { timeout: 20000 });
 });

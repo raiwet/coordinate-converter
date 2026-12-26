@@ -72,6 +72,7 @@ const Lookup = (function () {
 		canada: 'Land grid: estimated from the federal township outline. Check it on the map.',
 		calculated: 'Land grid: calculated only, because no official grid answered. It can be off by 200 m or more. Check it on the map.',
 	};
+	const isNAD27 = () => document.querySelector('[name=datum]:checked').value === '27';
 	let shownPoint = null, latestRequest = 0;  // turn: ignore answers to an older question
 
 	// Apple Maps opens in a browser on Windows and Linux, but is no use on Android
@@ -116,12 +117,13 @@ const Lookup = (function () {
 		if (mine !== latestRequest) return;
 		$('utm-zone').value = '';
 		show(result);
+		$('datum-note').textContent = asked.land ? 'These are in NAD83.' : asked.isNAD27 ? 'Read as NAD27, and moved to NAD83. All of these are in NAD83.' : 'Read as NAD83, and shown in it. If it came from an older map or drill log, check that it isn\u2019t NAD27.';
 		$('status').textContent = note || (asked.guessed ? 'Read the longitude as west.' : '');
 	}
 
 	function submit() {
 		try {
-			convert(Geo.parse($('location').value));
+			convert(Geo.parse($('location').value, isNAD27()));
 		} catch (e) {
 			latestRequest++;
 			$('results').hidden = true;
@@ -139,6 +141,7 @@ const Lookup = (function () {
 		navigator.geolocation.getCurrentPosition(p => {
 			if (mine !== latestRequest) return;
 			const { latitude, longitude, accuracy } = p.coords;
+			document.querySelector('[name=datum][value="83"]').checked = true;  // a phone's location is
 			$('location').value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
 			convert({ point: { lat: latitude, lon: longitude } }, `Your location, within about ${Math.max(1, Math.round(accuracy))} m.`);
 		}, e => {
@@ -156,6 +159,9 @@ const Lookup = (function () {
 		setTimeout(() => { button.textContent = 'Copy'; }, 1500);
 	}));
 
-	const asked = new URLSearchParams(location.search).get('q');
+	document.querySelectorAll('[name=datum]').forEach(choice => choice.addEventListener('change', () => { if (!$('results').hidden) submit(); }));
+
+	const options = new URLSearchParams(location.search), asked = options.get('q');
+	if (/27$/.test(options.get('datum') || '')) document.querySelector('[name=datum][value="27"]').checked = true;
 	if (asked) { $('location').value = asked; submit(); }
 })();
