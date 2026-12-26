@@ -105,3 +105,12 @@ test('at most 20 are looked up, and 1,000 converted, at a time', async ({ page }
 	await expect(page.locator('#list-results')).toBeHidden();
 	expect(asked).toEqual([]);
 });
+
+test('it says that NAD27 isn\u2019t converted, for one location and for a list', async ({ page }) => {
+	await list(page, 'A, 13U, 527060, 5588240');
+	await expect(page.locator('#list-results .note', { hasText: 'NAD27' })).toBeVisible();
+	await page.click('.views label:has-text("Single")');
+	await page.fill('#location', '13U 527060 5588240');
+	await page.click('#form .main');
+	await expect(page.locator('#results .note', { hasText: 'NAD27' })).toBeVisible();
+});

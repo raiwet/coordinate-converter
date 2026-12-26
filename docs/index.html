@@ -89,6 +89,7 @@
 				</div>
 				<p class="note" id="source"></p>
 				<p class="note" id="nearby"></p>
+				<p class="note muted">Coordinates are read and shown as NAD83. NAD27 ones, common on older maps and drill logs, aren't converted: in UTM, they'd be about 220 m off in Saskatchewan.</p>
 			</div>
 
 			<div id="list">
@@ -115,6 +116,7 @@
 						<button type="button" id="list-gpx">GPX</button>
 					</div>
 					<p class="note" id="list-source"></p>
+					<p class="note muted">Coordinates are read and shown as NAD83. NAD27 ones, common on older maps and drill logs, aren't converted: in UTM, they'd be about 220 m off in Saskatchewan.</p>
 					<div class="row"><button type="button" id="list-official">Use the official grid</button></div>
 					<p class="note muted" id="list-official-note">More accurate for LSDs, but it sends these locations to the Alberta or federal government's map service. Up to 20 at a time.</p>
 				</div>
@@ -156,6 +158,7 @@
 							<dt>Saskatchewan and Manitoba</dt><dd>Estimated by dividing up federal township outlines.</dd>
 							<dt>No signal</dt><dd>Calculated from the survey's rules. In Saskatchewan most points are within about 200 m, but a few are much further off. Manitoba is rougher, and east of the Principal Meridian isn't covered.</dd>
 						</dl>
+						<p><b>It doesn't convert NAD27.</b> Maps and drill logs from before the 1990s often use it, and some newer ones do too. Look for the datum in the map's margin or the log's header. If you put NAD27 coordinates in here, they come out about 220 m off in UTM in Saskatchewan, mostly north to south, and about 50 m off in latitude and longitude. Convert them to NAD83 first, with Natural Resources Canada's NTv2 tool or a GIS program.</p>
 						<p>Check the map before relying on it. Don't use it for staking, licensing or anything that needs a legal survey.</p>
 					</section>
 					<section class="part">
